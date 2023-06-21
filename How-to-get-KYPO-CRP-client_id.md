@@ -1,4 +1,4 @@
-[`client_id`](https://registry.terraform.io/providers/vydrazde/kypo/latest/docs#client_id) is one of the required parameters for using the Terraform KYPO provider. 
+[`client_id`](https://registry.terraform.io/providers/vydrazde/kypo/latest/docs#client_id) is one of the required parameters for using the Terraform KYPO provider when using username and password.
 
 To get this value for your KYPO CRP instance, visit the homepage of the KYPO instance in an anonymous window and open browser developer tools.
 
