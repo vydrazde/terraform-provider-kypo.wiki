@@ -10,6 +10,9 @@ Similar to testing of KYPO Sandbox Definitions, but the image to be tested needs
 
 WIP example at [kali](https://gitlab.ics.muni.cz/muni-kypo-images/kali/-/tree/ci-cd), files `terraform.tf` and `.gitlab-ci.yml`.
 
+To use copy files `terraform.tf`, `topology.yml` and `.gitlab-ci.yml`, modify provider kypo `endpoint` and `client_id` in `terraform.tf`, and set CI/CD secrets `KYPO_USERNAME` and `KYPO_PASSWORD`. Move `playbook.yml` to `provisioning/playbook.yml` and set `hosts` to `image-test`.
+
+
 ### Long running build of sandboxes
 Terraform can be used to build sandboxes when this build takes a long time. Ideally an option to retry failed sandboxes will be implemented.
 
