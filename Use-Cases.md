@@ -17,84 +17,26 @@ To use copy files `terraform.tf`, `topology.yml` and `.gitlab-ci.yml`, modify pr
 Terraform can be used to build sandboxes when this build takes a long time. Ideally an option to retry failed sandboxes will be implemented.
 
 Example of such Terraform (will be refactored and improved):
-```tf
+```hcl
 terraform {
   required_providers {
     kypo = {
       source  = "vydrazde/kypo"
-      version = "0.1.0-beta"
+      version = ">= 0.1.0"
     }
   }
 }
 
-resource "kypo_sandbox_definition" "example" {
-  url = "git@gitlab.ics.muni.cz:muni-kypo-crp/prototypes-and-examples/sandbox-definitions/terraform-provider-testing-definition.git"
-  rev = "master"
+provider "kypo" {
+  endpoint  = "your.kypo.ex"
+  client_id = "xxx"
 }
 
-resource "kypo_sandbox_pool" "example" {
-  definition = {
-    id = kypo_sandbox_definition.example.id
-  }
-  max_size = var.sandbox_count
+module "sandbox" {
+  source        = "vydrazde/sandbox/kypo"
+  project_url   = "gitlab.ics.muni.cz/muni-kypo-trainings/games/junior-hacker"
+  rev           = "master"
+  sandbox_count = 2
+  pool_size     = 10
 }
-
-resource "kypo_sandbox_allocation_unit" "example" {
-  pool_id = kypo_sandbox_pool.example.id
-  count   = var.sandbox_count
-}
-
-variable "sandbox_count" {
-  type    = number
-  default = 5
-}
-
-data "kypo_sandbox_request_output" "user-output" {
-  id    = kypo_sandbox_allocation_unit.example[count.index].allocation_request.id
-  count = var.sandbox_count
-}
-
-data "kypo_sandbox_request_output" "networking-output" {
-  id    = kypo_sandbox_allocation_unit.example[count.index].allocation_request.id
-  stage = "networking-ansible"
-  count = var.sandbox_count
-}
-
-data "kypo_sandbox_request_output" "terraform-output" {
-  id    = kypo_sandbox_allocation_unit.example[count.index].allocation_request.id
-  stage = "terraform"
-  count = var.sandbox_count
-}
-
-resource "local_file" "user-output" {
-  content  = data.kypo_sandbox_request_output.user-output[count.index].result
-  filename = "p${kypo_sandbox_pool.example.id}-s${kypo_sandbox_allocation_unit.example[count.index].id}-user-ansible.txt"
-  count    = var.sandbox_count
-}
-
-resource "local_file" "networking-output" {
-  content  = data.kypo_sandbox_request_output.networking-output[count.index].result
-  filename = "p${kypo_sandbox_pool.example.id}-s${kypo_sandbox_allocation_unit.example[count.index].id}-networking-ansible.txt"
-  count    = var.sandbox_count
-}
-
-resource "local_file" "terraform-output" {
-  content  = data.kypo_sandbox_request_output.terraform-output[count.index].result
-  filename = "p${kypo_sandbox_pool.example.id}-s${kypo_sandbox_allocation_unit.example[count.index].id}-terraform.txt"
-  count    = var.sandbox_count
-}
-
-resource "null_resource" "check" {
-  triggers = {
-    stages = join(", ", kypo_sandbox_allocation_unit.example.allocation_request.stages)
-  }
-
-  lifecycle {
-    postcondition {
-      condition     = join(", ", kypo_sandbox_allocation_unit.example.allocation_request.stages) == "FINISHED, FINISHED, FINISHED"
-      error_message = "Allocation has finished with errors"
-    }
-  }
-}
-
 ```
